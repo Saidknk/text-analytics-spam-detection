@@ -1,0 +1,7 @@
+matplotlib
+nltk
+pandas
+scikit-learn
+spacy
+textblob
+transformers
