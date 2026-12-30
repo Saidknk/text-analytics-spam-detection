@@ -6,12 +6,12 @@ import csv
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from nltk.tokenize import RegexpTokenizer
-
 from sklearn.model_selection import train_test_split
 from sklearn.model_selection import GridSearchCV
 from sklearn.model_selection import StratifiedKFold
 
+from sklearn.base import clone
+from sklearn.pipeline import Pipeline
 from sklearn.feature_extraction.text import CountVectorizer
 
 from sklearn.naive_bayes import MultinomialNB
@@ -101,18 +101,12 @@ X_train_text, X_test_text, y_train, y_test = train_test_split(
     stratify=y
 )
 
-token = RegexpTokenizer(r'[a-zA-Z0-9]{2,}')
-
 # Convert the SMS messages into unigram Bag-of-Words features
 cv = CountVectorizer(
     stop_words='english',
     ngram_range=(1, 1),
-    tokenizer=token.tokenize,
-    token_pattern=None
+    token_pattern=r'[a-zA-Z0-9]{2,}'
 )
-
-X_train = cv.fit_transform(X_train_text)
-X_test = cv.transform(X_test_text)
 
 # Define the four supervised classification models
 models = {
@@ -122,12 +116,19 @@ models = {
     'RandomForest': RandomForestClassifier(class_weight='balanced', random_state=42)
 }
 
+# Join the vectorizer and each model, so the vocabulary is always built
+# from the same messages that the model is trained on
+pipelines = {
+    name: Pipeline([('vectorizer', clone(cv)), ('model', model)])
+    for name, model in models.items()
+}
+
 results = []
 
-for name, model in models.items():
-    model.fit(X_train, y_train)
+for name, pipeline in pipelines.items():
+    pipeline.fit(X_train_text, y_train)
 
-    predicted = model.predict(X_test)
+    predicted = pipeline.predict(X_test_text)
 
     score = f1_score(y_test, predicted, average='weighted')
 
@@ -154,22 +155,22 @@ print("RandomForest - n_estimators: number of trees, class_weight: handles imbal
 
 param_grid = {
     'MultinomialNB': {
-        'alpha': [0.5, 1.0, 1.5]
+        'model__alpha': [0.5, 1.0, 1.5]
     },
 
     'LogisticRegression': {
-        'C': [0.1, 1, 10],
-        'class_weight': [None, 'balanced']
+        'model__C': [0.1, 1, 10],
+        'model__class_weight': [None, 'balanced']
     },
 
     'LinearSVC': {
-        'C': [0.1, 1, 10],
-        'class_weight': [None, 'balanced']
+        'model__C': [0.1, 1, 10],
+        'model__class_weight': [None, 'balanced']
     },
 
     'RandomForest': {
-        'n_estimators': [50, 100],
-        'class_weight': [None, 'balanced']
+        'model__n_estimators': [50, 100],
+        'model__class_weight': [None, 'balanced']
     }
 }
 
@@ -179,18 +180,18 @@ tuned_results = []
 best_models = {}
 
 # Tune each model using five-fold stratified cross-validation
-for name, model in models.items():
+for name, pipeline in pipelines.items():
     grid = GridSearchCV(
-        model,
+        pipeline,
         param_grid=param_grid[name],
         scoring='f1_weighted',
         cv=skf
     )
 
-    grid.fit(X_train, y_train)
+    grid.fit(X_train_text, y_train)
 
     best_model = grid.best_estimator_
-    predicted = best_model.predict(X_test)
+    predicted = best_model.predict(X_test_text)
 
     score = f1_score(y_test, predicted, average='weighted')
 
@@ -226,7 +227,7 @@ print("\nFinal Evaluation of Tuned Models:")
 
 # Evaluate the best estimator of each model on the testing set
 for name, model in best_models.items():
-    predicted = model.predict(X_test)
+    predicted = model.predict(X_test_text)
 
     print("\nModel:", name)
     print("Test F1 Score:", f1_score(y_test, predicted, average='weighted'))

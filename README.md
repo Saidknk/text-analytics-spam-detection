@@ -6,7 +6,7 @@ A university group project in two parts: basic text analytics techniques, and a 
 
 The data is the [SMS Spam Collection](https://doi.org/10.24432/C5CC84) (Almeida and Hidalgo, 2011). It has 5,574 messages. After duplicates were removed, 5,171 remained: 4,518 ham and 653 spam.
 
-**Method:** stratified 70/30 split, bag-of-words features without English stop words, and grid search with five-fold stratified cross-validation, scored by weighted F1.
+**Method:** stratified 70/30 split, bag-of-words features without English stop words, and grid search with five-fold stratified cross-validation, scored by weighted F1. Each fold builds its vocabulary from its own training messages.
 
 Results on the 1,552 test messages, 196 of them spam:
 
@@ -14,10 +14,10 @@ Results on the 1,552 test messages, 196 of them spam:
 |---|---|---|---|---|---|
 | Random Forest | 0.985 | 0.985 | 0.99 | 0.89 | 0.94 |
 | Logistic Regression | 0.983 | 0.983 | 0.99 | 0.88 | 0.93 |
-| Multinomial Naive Bayes | 0.981 | 0.981 | 0.96 | 0.89 | 0.92 |
+| Multinomial Naive Bayes | 0.982 | 0.982 | 0.96 | 0.90 | 0.93 |
 | Linear SVC | 0.981 | 0.981 | 0.99 | 0.86 | 0.92 |
 
-The four models are very close. Random Forest caught 174 of the 196 spam messages and flagged one legitimate message as spam. Naive Bayes caught 175, but flagged eight.
+The four models are very close. Random Forest caught 174 of the 196 spam messages and flagged one legitimate message as spam. Naive Bayes caught 176, but flagged eight.
 
 | | |
 |---|---|
