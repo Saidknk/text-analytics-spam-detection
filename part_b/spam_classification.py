@@ -1,6 +1,8 @@
 # CT107-3-3-TXSA Part B
 # Supervised Text Classification: SMS Spam Detection
 
+import csv
+
 import pandas as pd
 import matplotlib.pyplot as plt
 
@@ -26,7 +28,14 @@ from sklearn.metrics import confusion_matrix
 
 database = "SMSSpamCollection.csv"
 
-data = pd.read_csv(database, sep='\t', header=None, names=['Label', 'Message'])
+# Quotation marks are part of the messages, so they must not be treated as special
+data = pd.read_csv(
+    database,
+    sep='\t',
+    header=None,
+    names=['Label', 'Message'],
+    quoting=csv.QUOTE_NONE
+)
 
 print("First 5 rows:")
 print(data.head())
