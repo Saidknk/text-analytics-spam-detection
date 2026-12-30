@@ -4,24 +4,24 @@ A university group project in two parts: basic text analytics techniques, and a 
 
 ## Part B: SMS spam detection
 
-The data is the [SMS Spam Collection](https://doi.org/10.24432/C5CC84) (Almeida and Hidalgo, 2011). After duplicates were removed, 5,169 messages remained: 4,516 ham and 653 spam.
+The data is the [SMS Spam Collection](https://doi.org/10.24432/C5CC84) (Almeida and Hidalgo, 2011). It has 5,574 messages. After duplicates were removed, 5,171 remained: 4,518 ham and 653 spam.
 
 **Method:** stratified 70/30 split, bag-of-words features without English stop words, and grid search with five-fold stratified cross-validation, scored by weighted F1.
 
-Results on the 1,551 test messages, 196 of them spam:
+Results on the 1,552 test messages, 196 of them spam:
 
 | Model | Accuracy | Weighted F1 | Spam precision | Spam recall | Spam F1 |
 |---|---|---|---|---|---|
+| Random Forest | 0.985 | 0.985 | 0.99 | 0.89 | 0.94 |
 | Logistic Regression | 0.983 | 0.983 | 0.99 | 0.88 | 0.93 |
+| Multinomial Naive Bayes | 0.981 | 0.981 | 0.96 | 0.89 | 0.92 |
 | Linear SVC | 0.981 | 0.981 | 0.99 | 0.86 | 0.92 |
-| Random Forest | 0.981 | 0.981 | 0.99 | 0.86 | 0.92 |
-| Multinomial Naive Bayes | 0.981 | 0.980 | 0.95 | 0.89 | 0.92 |
 
-The four models are very close. Logistic Regression caught 172 of the 196 spam messages and flagged two legitimate messages as spam. Naive Bayes caught 175, but flagged nine.
+The four models are very close. Random Forest caught 174 of the 196 spam messages and flagged one legitimate message as spam. Naive Bayes caught 175, but flagged eight.
 
 | | |
 |---|---|
-| ![Bar chart of 4,516 ham and 653 spam messages](docs/images/class_distribution.png) | ![Confusion matrix of Logistic Regression: 1,353 ham and 172 spam correct, 2 ham and 24 spam wrong](docs/images/confusion_matrix.png) |
+| ![Bar chart of 4,518 ham and 653 spam messages](docs/images/class_distribution.png) | ![Confusion matrix of Random Forest: 1,355 ham and 174 spam correct, 1 ham and 22 spam wrong](docs/images/confusion_matrix.png) |
 
 ## Part A: text analytics techniques
 
