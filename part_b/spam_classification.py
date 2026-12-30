@@ -284,12 +284,12 @@ plt.bar(
 plt.title("Final Model Comparison After Tuning")
 plt.xlabel("Model")
 plt.ylabel("Test Weighted F1-score")
-plt.ylim(0.965, 0.985)
+plt.ylim(0.965, 0.9875)
 
 for i, score in enumerate(figure11_data['Test F1 Score']):
     plt.text(
         i,
-        score + 0.0001,
+        score + 0.0003,
         f"{score:.4f}",
         ha='center'
     )
