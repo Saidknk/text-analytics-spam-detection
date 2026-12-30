@@ -1,7 +1,7 @@
-matplotlib
-nltk
-pandas
-scikit-learn
-spacy
-textblob
-transformers
+matplotlib==3.11.2
+nltk==3.10.4
+pandas==3.1.2
+scikit-learn==1.10.0
+spacy==3.8.21
+textblob==0.20.1
+transformers==5.27.1
