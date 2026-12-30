@@ -6,22 +6,24 @@ A university group project in two parts: basic text analytics techniques, and a 
 
 The data is the [SMS Spam Collection](https://doi.org/10.24432/C5CC84) (Almeida and Hidalgo, 2011). It has 5,574 messages. After duplicates were removed, 5,171 remained: 4,518 ham and 653 spam.
 
-**Method:** stratified 70/30 split, bag-of-words features without English stop words, and grid search with five-fold stratified cross-validation, scored by weighted F1. Each fold builds its vocabulary from its own training messages.
+**Method:** stratified 70/30 split, bag-of-words features without English stop words, and grid search with five-fold stratified cross-validation, scored by weighted F1. Each fold builds its vocabulary from its own training messages. The best model is the one with the highest cross-validation score; the test set is used only for the final report.
 
-Results on the 1,552 test messages, 196 of them spam:
+Results of the tuned models, in order of cross-validation score. All other columns are for the 1,552 test messages, 196 of them spam:
 
-| Model | Accuracy | Weighted F1 | Spam precision | Spam recall | Spam F1 |
-|---|---|---|---|---|---|
-| Random Forest | 0.985 | 0.985 | 0.99 | 0.89 | 0.94 |
-| Logistic Regression | 0.983 | 0.983 | 0.99 | 0.88 | 0.93 |
-| Multinomial Naive Bayes | 0.982 | 0.982 | 0.96 | 0.90 | 0.93 |
-| Linear SVC | 0.981 | 0.981 | 0.99 | 0.86 | 0.92 |
+| Model | Cross-validation weighted F1 | Accuracy | Weighted F1 | Spam precision | Spam recall | Spam F1 |
+|---|---|---|---|---|---|---|
+| **Multinomial Naive Bayes** (chosen) | 0.984 | 0.982 | 0.982 | 0.96 | 0.90 | 0.93 |
+| Logistic Regression | 0.982 | 0.983 | 0.983 | 0.99 | 0.88 | 0.93 |
+| Linear SVC | 0.981 | 0.981 | 0.981 | 0.99 | 0.86 | 0.92 |
+| Random Forest | 0.978 | 0.985 | 0.985 | 0.99 | 0.89 | 0.94 |
 
-The four models are very close. Random Forest caught 174 of the 196 spam messages and flagged one legitimate message as spam. Naive Bayes caught 176, but flagged eight.
+Multinomial Naive Bayes is the chosen model. On the test set it caught 176 of the 196 spam messages, the most of the four models, but it also flagged eight legitimate messages as spam, the most of the four.
+
+The four models are very close, so these results do not show a clear winner. Random Forest had the lowest cross-validation score but the highest test score: it caught 174 spam messages and flagged one legitimate message. It was not chosen, because picking a model by its test score would make that score unreliable.
 
 | | |
 |---|---|
-| ![Bar chart of 4,518 ham and 653 spam messages](docs/images/class_distribution.png) | ![Confusion matrix of Random Forest: 1,355 ham and 174 spam correct, 1 ham and 22 spam wrong](docs/images/confusion_matrix.png) |
+| ![Bar chart of 4,518 ham and 653 spam messages](docs/images/class_distribution.png) | ![Confusion matrix of Multinomial Naive Bayes: 1,348 ham and 176 spam correct, 8 ham and 20 spam wrong](docs/images/confusion_matrix.png) |
 
 ## Part A: text analytics techniques
 
