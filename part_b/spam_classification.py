@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
 from sklearn.model_selection import GridSearchCV
 from sklearn.model_selection import StratifiedKFold
+from sklearn.model_selection import cross_val_score
 
 from sklearn.base import clone
 from sklearn.pipeline import Pipeline
@@ -123,22 +124,28 @@ pipelines = {
     for name, model in models.items()
 }
 
+# Compare the models by five-fold stratified cross-validation on the training set.
+# The test set is used only for the final report.
+skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
 results = []
 
 for name, pipeline in pipelines.items():
-    pipeline.fit(X_train_text, y_train)
-
-    predicted = pipeline.predict(X_test_text)
-
-    score = f1_score(y_test, predicted, average='weighted')
+    score = cross_val_score(
+        pipeline,
+        X_train_text,
+        y_train,
+        scoring='f1_weighted',
+        cv=skf
+    ).mean()
 
     print("\nModel:", name)
-    print("F1 Score:", score)
+    print("Cross Validation F1 Score:", score)
 
     results.append([name, score])
 
-results_df = pd.DataFrame(results, columns=['Model', 'F1 Score'])
-results_df = results_df.sort_values(by='F1 Score', ascending=False)
+results_df = pd.DataFrame(results, columns=['Model', 'CV F1 Score'])
+results_df = results_df.sort_values(by='CV F1 Score', ascending=False)
 
 print("\nModel Results Before Tuning:")
 print(results_df.to_string(index=False))
@@ -174,8 +181,6 @@ param_grid = {
     }
 }
 
-skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-
 tuned_results = []
 best_models = {}
 
@@ -190,25 +195,20 @@ for name, pipeline in pipelines.items():
 
     grid.fit(X_train_text, y_train)
 
-    best_model = grid.best_estimator_
-    predicted = best_model.predict(X_test_text)
-
-    score = f1_score(y_test, predicted, average='weighted')
-
     print("\nModel After Tuning:", name)
     print("Best Parameters:", grid.best_params_)
     print("Best Cross Validation Score:", grid.best_score_)
-    print("Test F1 Score:", score)
 
-    tuned_results.append([name, grid.best_params_, grid.best_score_, score])
-    best_models[name] = best_model
+    tuned_results.append([name, grid.best_params_, grid.best_score_])
+    best_models[name] = grid.best_estimator_
 
 tuned_df = pd.DataFrame(
     tuned_results,
-    columns=['Model', 'Best Parameters', 'Best CV Score', 'Test F1 Score']
+    columns=['Model', 'Best Parameters', 'Best CV Score']
 )
 
-tuned_df = tuned_df.sort_values(by='Test F1 Score', ascending=False)
+# Choose the best model by its cross-validation score
+tuned_df = tuned_df.sort_values(by='Best CV Score', ascending=False)
 
 print("\nModel Results After Tuning:")
 print(tuned_df.to_string(index=False))
@@ -225,12 +225,16 @@ print("Confusion Matrix: Shows correct and incorrect predictions.")
 
 print("\nFinal Evaluation of Tuned Models:")
 
+test_scores = {}
+
 # Evaluate the best estimator of each model on the testing set
 for name, model in best_models.items():
     predicted = model.predict(X_test_text)
 
+    test_scores[name] = f1_score(y_test, predicted, average='weighted')
+
     print("\nModel:", name)
-    print("Test F1 Score:", f1_score(y_test, predicted, average='weighted'))
+    print("Test F1 Score:", test_scores[name])
 
     print("\nClassification Report:")
     print(classification_report(y_test, predicted))
@@ -246,6 +250,9 @@ for name, model in best_models.items():
 
     print(cm_table)
 
+# The test scores are only reported; they do not change the order of the models
+tuned_df['Test F1 Score'] = tuned_df['Model'].map(test_scores)
+
 best_result = tuned_df.iloc[0]
 
 print("\nBest Model After Tuning:")
@@ -255,13 +262,7 @@ print(best_result.to_string())
 # Final comparison chart for the tuned models
 figure11_data = tuned_df[
     ['Model', 'Test F1 Score']
-].copy()
-
-# Arrange the models from highest to lowest F1-score
-figure11_data = figure11_data.sort_values(
-    by='Test F1 Score',
-    ascending=False
-).reset_index(drop=True)
+].reset_index(drop=True)
 
 figure11_output = figure11_data.copy()
 figure11_output['Test F1 Score'] = (
@@ -302,5 +303,6 @@ print("The models were evaluated using classification report, confusion matrix, 
 print("The classification report shows accuracy, precision, recall, F1-score, and support.")
 print("The confusion matrix shows the correct and incorrect predictions for Ham and Spam.")
 print("The dataset is imbalanced because Ham messages are much higher than Spam messages.")
-print("F1-score is used to choose the best model because it balances precision and recall.")
+print("The cross-validation F1-score is used to choose the best model because it balances precision and recall.")
+print("The test set is used only for the final report.")
 print("Based on the results, the best model is", best_result['Model'])
